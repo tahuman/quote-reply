@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Quote Reply for AI Chats",
+  "version": "0.2.0",
+  "description": "AIの返答を選択して、GitHub風の > 引用で返信できるようにします。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

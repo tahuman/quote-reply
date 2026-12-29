@@ -1,0 +1,15 @@
+{
+  "name": "quote-reply-for-ai-chats",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Reply to AI chat answers with GitHub-style > quotes.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/e2e.js",
+    "build": "bash scripts/build.sh",
+    "build:demo": "bash scripts/build-demo.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

@@ -1,0 +1,79 @@
+// End-to-end test: injects content.js into a mock chat page and checks
+// what ends up in the prompt box. Run with `npm test`.
+const path = require("path");
+const assert = require("assert/strict");
+const { chromium } = require("playwright");
+
+const SCRIPT = path.join(__dirname, "..", "content.js");
+
+const pageHtml = (editor) => `<!doctype html><html><body style="font:16px sans-serif;padding:20px">
+<div id="resp">
+  <p id="p1">関数 foo は配列をソートしてから重複を除去します。</p>
+  <p id="p2">計算量は O(n log n) です。</p>
+</div>
+<div style="height:200px"></div>${editor}</body></html>`;
+
+async function select(page, id) {
+  await page.evaluate((id) => {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById(id));
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    document.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+  }, id);
+  await page.waitForTimeout(50);
+}
+
+// Blank-line count can differ between editors; compare Markdown structure.
+const normalize = (s) => s.replace(/\n{2,}/g, "\n\n").trim();
+
+const EXPECTED_FIRST = "> 関数 foo は配列をソートしてから重複を除去します。";
+const EXPECTED_FINAL = [
+  "> 関数 foo は配列をソートしてから重複を除去します。",
+  "> 計算量は O(n log n) です。",
+].join("\n\n");
+
+const editors = [
+  ["textarea", '<textarea id="ed"></textarea>', (p) => p.locator("#ed").inputValue()],
+  [
+    "contenteditable",
+    '<div id="ed" contenteditable="true" role="textbox" style="min-height:40px;border:1px solid"></div>',
+    (p) => p.locator("#ed").innerText(),
+  ],
+];
+
+(async () => {
+  const browser = await chromium.launch();
+  let failed = false;
+  for (const [name, editor, read] of editors) {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    try {
+      await page.setContent(pageHtml(editor));
+      await page.addScriptTag({ path: SCRIPT });
+      const ui = (sel) => page.locator(`#quote-reply-host >> ${sel}`);
+
+      // 1. Quote button
+      await select(page, "p1");
+      await ui("button[data-act=quote]").click();
+      assert.equal(normalize(await read(page)), EXPECTED_FIRST);
+
+      // 2. Keyboard shortcut appends a second, separate quote
+      await select(page, "p2");
+      await page.keyboard.press("Alt+KeyQ");
+      assert.equal(normalize(await read(page)), EXPECTED_FINAL);
+
+      // 3. No comment UI exists
+      assert.equal(await ui("button[data-act=comment]").count(), 0);
+
+      console.log(`ok - ${name}`);
+    } catch (e) {
+      failed = true;
+      console.error(`not ok - ${name}\n${e.message}`);
+    } finally {
+      await page.close();
+    }
+  }
+  await browser.close();
+  process.exit(failed ? 1 : 0);
+})();
