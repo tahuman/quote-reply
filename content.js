@@ -134,6 +134,7 @@
   let toastTimer;
   function toast(msg) {
     toastEl.textContent = msg;
+    ensureHost();
     toastEl.classList.remove("hidden");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2200);
@@ -159,6 +160,7 @@
     current = s;
     const rects = s.range.getClientRects();
     const last = rects[rects.length - 1] || s.range.getBoundingClientRect();
+    ensureHost();
     toolbar.classList.remove("hidden");
     const w = toolbar.offsetWidth, h = toolbar.offsetHeight;
     let top = last.bottom + 8;
