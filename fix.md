@@ -91,7 +91,7 @@ quote-reply --clipboard
 - テスト: `toQuote()` の単体テストを足す（空行、3行以上の空行、NBSP、前後の空白など）。
 - README に「CLI で使う」の節を追加する。
 
-## 9. Gemini（gemini.google.com）で動かない（対応済み・実機未確認）
+## 9. Gemini（gemini.google.com）で動かない（対応済み）
 
 「❝ 引用」ボタンが出なかった（2027-01-01 に確認）。Gemini のコンソールで `document.getElementById("quote-reply-host")` が `null` だったので、`content.js` がボタンの部品を付ける前に止まっていた。
 
@@ -99,7 +99,7 @@ quote-reply --clipboard
 
 対応: `innerHTML` をやめて、`document.createElement` で `<style>`・ボタン・トーストを組み立てるようにした。`test/e2e.js` に Trusted Types のページでのテストを追加した（修正前のコードでは失敗し、修正後は通る）。
 
-残り: 拡張を再読み込みして、実際の Gemini で動くか確かめる。ボタンは出るのに入力欄に入らない場合は、`EDITOR_SELECTORS` の `rich-textarea .ql-editor` を直す。
+動作確認（2027-01-01）: 修正後、実際の Gemini でボタンが出た。
 
 ## 10. Sakana AI（chat.sakana.ai）に対応していない（一部対応済み）
 
@@ -112,5 +112,11 @@ Sakana AI のチャットでは動かなかった（2027-01-01 に確認）。ma
 原因（推定）: サイトが `mouseup` の伝わりを途中で止めていて、`document` で待っていた `content.js` に届いていなかった。
 
 対応: マウス・キーのイベントを `window` のキャプチャ段階で受けるようにし、`pointerup` でも拾うようにした。スクロールしたときはボタンを隠さず、選択範囲に合わせて位置を直すようにした（選択範囲が画面の外に出たら隠す）。`test/e2e.js` に、伝わりを止めるページでのテストを追加した（修正前は失敗、修正後は通る）。
+
+上の修正を入れても出なかった。
+
+本当の原因: マージの途中で、`content.js` に `ensureHost()` を呼ぶ行だけが入り、`ensureHost` の定義が入っていなかった（「Fix v0.2 (#3)」）。ボタンを出す処理とメッセージを出す処理が `ensureHost is not defined` で止まっていた。`Alt+Q` で引用が入ったのは、入力欄に入れた後でエラーになっていたから。Sakana AI に限らず、どのサイトでも起きていた。
+
+対応: `ensureHost` の定義を戻した。`test/e2e.js` で、ページ内のエラー（`pageerror`）もテストの失敗にした。これまではイベントの処理中のエラーがテストに出なかったので、この抜けに気づけなかった。
 
 残り: 実際の chat.sakana.ai でボタンが出るか確かめる。
