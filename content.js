@@ -159,6 +159,10 @@
     current = s;
     const rects = s.range.getClientRects();
     const last = rects[rects.length - 1] || s.range.getBoundingClientRect();
+    if (last.bottom < 0 || last.top > innerHeight) {
+      toolbar.classList.add("hidden"); // 選択範囲が画面の外に出た
+      return;
+    }
     toolbar.classList.remove("hidden");
     const w = toolbar.offsetWidth, h = toolbar.offsetHeight;
     let top = last.bottom + 8;
@@ -169,18 +173,42 @@
 
   const fromUs = (e) => e.composedPath().includes(host);
 
-  document.addEventListener("mouseup", (e) => {
+  // window のキャプチャ段階で受ける: サイトが途中でイベントの伝わりを止めても届くように
+  // （chat.sakana.ai では document で待っていると mouseup が届かなかった）
+  const onRelease = (e) => {
     if (fromUs(e)) return;
     setTimeout(updateToolbar, 0);
-  });
-  document.addEventListener("keyup", (e) => {
-    if (e.shiftKey || e.key === "Shift") setTimeout(updateToolbar, 0);
-  });
-  document.addEventListener("mousedown", (e) => {
-    if (fromUs(e)) return;
-    toolbar.classList.add("hidden");
-  });
-  window.addEventListener("scroll", () => toolbar.classList.add("hidden"), true);
+  };
+  window.addEventListener("mouseup", onRelease, true);
+  window.addEventListener("pointerup", onRelease, true);
+  window.addEventListener(
+    "keyup",
+    (e) => {
+      if (e.shiftKey || e.key === "Shift") setTimeout(updateToolbar, 0);
+    },
+    true
+  );
+  window.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (fromUs(e)) return;
+      toolbar.classList.add("hidden");
+    },
+    true
+  );
+  // スクロールしたら隠すのではなく、選択範囲に合わせて位置を直す
+  let scrollRaf = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (toolbar.classList.contains("hidden") || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        updateToolbar();
+      });
+    },
+    true
+  );
 
   // ツールバーのクリックで選択が消えないように
   toolbar.addEventListener("mousedown", (e) => e.preventDefault());
