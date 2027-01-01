@@ -13,14 +13,16 @@ node_modules/
 dist/
 ```
 
-## 2. `docs/` に使っていない大きいファイルがある
+## 2. `docs/` に使っていない大きいファイルがある（一部対応済み）
 
 - `docs/demo.mp4`（約630KB）と `docs/screenshot.png`（約230KB）はどこからも参照されていない。
 - `docs/demo.gif` も約2.7MB あって大きめ。
 
 対応: 使わないなら消す。GIF は圧縮するか、短くすることを検討する。
 
-## 3. 他の文書が英語のまま
+結果: `demo.mp4` と `screenshot.png` は削除した。GIF の圧縮は、この環境に ffmpeg・gifsicle などのツールがないため未対応（例: `gifsicle -O3 --lossy=80 --colors 128 docs/demo.gif -o docs/demo.gif`）。
+
+## 3. 他の文書が英語のまま（対応済み）
 
 README は日本語だけにしたが、`CONTRIBUTING.md` と `PRIVACY.md` は英語。
 
@@ -44,7 +46,7 @@ README は日本語だけにしたが、`CONTRIBUTING.md` と `PRIVACY.md` は�
 
 対応: `.replace(/\u00a0/g, " ")` と書く。
 
-## 6. クリップボードへのコピー失敗を見ていない
+## 6. クリップボードへのコピー失敗を見ていない（対応済み）
 
 入力欄が見つからないとき、`navigator.clipboard?.writeText(text)` の結果を待たずに「クリップボードにコピーしました」と表示している（`content.js` の `insertIntoEditor`）。コピーに失敗しても成功したと表示される。
 

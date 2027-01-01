@@ -58,8 +58,13 @@
   function insertIntoEditor(text) {
     const editor = findEditor();
     if (!editor) {
-      navigator.clipboard?.writeText(text);
-      toast("入力欄が見つからないのでクリップボードにコピーしました");
+      const copy = navigator.clipboard
+        ? navigator.clipboard.writeText(text)
+        : Promise.reject(new Error("clipboard API unavailable"));
+      copy.then(
+        () => toast("入力欄が見つからないのでクリップボードにコピーしました"),
+        () => toast("入力欄が見つからず、クリップボードへのコピーにも失敗しました")
+      );
       return false;
     }
 
