@@ -91,7 +91,7 @@ quote-reply --clipboard
 - テスト: `toQuote()` の単体テストを足す（空行、3行以上の空行、NBSP、前後の空白など）。
 - README に「CLI で使う」の節を追加する。
 
-## 9. Gemini（gemini.google.com）で動かない（対応済み）
+## 9. Gemini（gemini.google.com）で動かない（対応済み・実機未確認）
 
 「❝ 引用」ボタンが出なかった（2027-01-01 に確認）。Gemini のコンソールで `document.getElementById("quote-reply-host")` が `null` だったので、`content.js` がボタンの部品を付ける前に止まっていた。
 
@@ -99,23 +99,10 @@ quote-reply --clipboard
 
 対応: `innerHTML` をやめて、`document.createElement` で `<style>`・ボタン・トーストを組み立てるようにした。`test/e2e.js` に Trusted Types のページでのテストを追加した（修正前のコードでは失敗し、修正後は通る）。
 
-動作確認（2027-01-01）: 修正後、実際の Gemini でボタンが出た。
+残り: 拡張を再読み込みして、実際の Gemini で動くか確かめる。ボタンは出るのに入力欄に入らない場合は、`EDITOR_SELECTORS` の `rich-textarea .ql-editor` を直す。
 
 ## 10. Sakana AI（chat.sakana.ai）に対応していない（一部対応済み）
 
 Sakana AI のチャットでは動かなかった（2027-01-01 に確認）。manifest の `matches` に入っていなかったため。
 
 対応: `https://chat.sakana.ai/*` を manifest の `matches` に足し、README の対応サイトと免責にも書いた。入力欄が見つかるかは未確認。見つからなければ、テキストはクリップボードにコピーされるので、`EDITOR_SELECTORS` にセレクタを足す。
-
-動作確認（2027-01-01）: manifest に追加した後もまだ動かない。外からページを取得しようとすると 403 で拒否されるので、ページの作りはこちらでは調べられない。原因を切り分けるには、次を確かめる:
-
-- 文を選択したとき「❝ 引用」ボタンが出るか。
-- コンソールで `document.getElementById("quote-reply-host")` を実行した結果（`null` なら拡張が動いていない）。
-- アドレスバーの URL（ログイン後に別のドメインやパスに移っていないか）。
-- ボタンが出る場合は、押したときに出るメッセージと、入力欄の HTML（DevTools で入力欄を右クリック →「Copy」→「Copy outerHTML」）。
-
-追加の確認（2027-01-01）: ボタンは出ず、コンソールで `document.getElementById("quote-reply-host")` は `null`。拡張が読み込まれていないか、ページに部品を消されている。
-
-対応（効果は未確認）: ページ全体を描き直すサイトでは、拡張が `<html>` に付けた部品が消されることがある。ボタンやメッセージを出す直前に、外れていたら付け直すようにした（`content.js` の `ensureHost`）。
-
-これでも出ない場合は、拡張が読み込まれていない。DevTools の「Sources」→「Content scripts」に `content.js` があるか、ログイン後の URL が `https://chat.sakana.ai/` のままかを確かめる。

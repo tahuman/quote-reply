@@ -129,11 +129,7 @@
   const toolbar = el("div", { className: "toolbar hidden" }, [quoteBtn]);
   const toastEl = el("div", { className: "toast hidden" });
   root.append(style, toolbar, toastEl);
-  // ページ全体を描き直すサイトでは host が外されることがあるので、表示の前に付け直す
-  const ensureHost = () => {
-    if (!host.isConnected) document.documentElement.appendChild(host);
-  };
-  ensureHost();
+  document.documentElement.appendChild(host);
 
   let toastTimer;
   function toast(msg) {
