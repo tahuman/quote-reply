@@ -101,7 +101,7 @@ quote-reply --clipboard
 
 動作確認（2027-01-01）: 修正後、実際の Gemini でボタンが出た。
 
-## 10. Sakana AI（chat.sakana.ai）に対応していない（一部対応済み）
+## 10. Sakana AI（chat.sakana.ai）に対応していない（対応済み）
 
 Sakana AI のチャットでは動かなかった（2027-01-01 に確認）。manifest の `matches` に入っていなかったため。
 
@@ -119,4 +119,4 @@ Sakana AI のチャットでは動かなかった（2027-01-01 に確認）。ma
 
 対応: `ensureHost` の定義を戻した。`test/e2e.js` で、ページ内のエラー（`pageerror`）もテストの失敗にした。これまではイベントの処理中のエラーがテストに出なかったので、この抜けに気づけなかった。
 
-残り: 実際の chat.sakana.ai でボタンが出るか確かめる。
+動作確認（2027-01-02）: 「マージミス (#5)」のマージ後、実際の chat.sakana.ai でボタンが出た。
