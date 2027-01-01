@@ -1,10 +1,10 @@
-# Contributing
+# コントリビュート
 
-Thanks for helping out!
+協力ありがとうございます！
 
-1. Fork the repository and create a branch.
+1. リポジトリをフォークして、ブランチを作ります。
 2. `npm install && npx playwright install chromium`
-3. Make your change and run `npm test`.
-4. Open a pull request describing what changed and how you tested it.
+3. 変更を加えて、`npm test` を実行します。
+4. 何を変えたか、どうテストしたかを書いて、プルリクエストを送ってください。
 
-When a site changes its markup and the extension stops working there, an issue with the site URL and the prompt box's HTML (from DevTools) is very helpful.
+サイトのHTMLが変わって拡張が動かなくなったときは、サイトのURLと入力欄のHTML（DevTools で確認できます）を書いた Issue をもらえるととても助かります。

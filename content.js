@@ -1,5 +1,5 @@
 // Quote Reply for AI Chats
-// AIの返答を選択 → 「引用」で `> ...` を入力欄へ挿入、
+// AIの返答を選択 → 「引用」で `> ...` を入力欄へ挿入する。
 (() => {
   "use strict";
   if (window.__quoteReplyLoaded) return;
@@ -37,7 +37,7 @@
   function toQuote(text) {
     const lines = text
       .replace(/\r\n?/g, "\n")
-      .replace(/ /g, " ")
+      .replace(/\u00a0/g, " ")
       .trim()
       .replace(/\n{3,}/g, "\n\n")
       .split("\n");
@@ -58,8 +58,13 @@
   function insertIntoEditor(text) {
     const editor = findEditor();
     if (!editor) {
-      navigator.clipboard?.writeText(text);
-      toast("入力欄が見つからないのでクリップボードにコピーしました");
+      const copy = navigator.clipboard
+        ? navigator.clipboard.writeText(text)
+        : Promise.reject(new Error("clipboard API unavailable"));
+      copy.then(
+        () => toast("入力欄が見つからないのでクリップボードにコピーしました"),
+        () => toast("入力欄が見つからず、クリップボードへのコピーにも失敗しました")
+      );
       return false;
     }
 

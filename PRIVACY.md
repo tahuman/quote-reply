@@ -1,8 +1,8 @@
-# Privacy Policy
+# プライバシーポリシー
 
-Quote Reply for AI Chats does not collect, store, transmit or sell any data.
+Quote Reply for AI Chats は、データの収集・保存・送信・販売を一切しません。
 
-- The extension runs only on the sites listed in `manifest.json`.
-- Text you select is put into the page's own prompt box and is not kept anywhere else.
-- The extension makes no network requests and uses no analytics.
-- If no prompt box is found, the text is copied to your clipboard; nothing else is done with it.
+- 拡張は `manifest.json` に書かれたサイトでだけ動きます。
+- 選択したテキストはそのページの入力欄に入れるだけで、ほかの場所には残しません。
+- ネットワーク通信はせず、アクセス解析も使いません。
+- 入力欄が見つからないときはテキストをクリップボードにコピーします。それ以外には使いません。
