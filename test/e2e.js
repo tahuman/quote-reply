@@ -75,6 +75,37 @@ const editors = [
       await page.close();
     }
   }
+  // サイトが mouseup / pointerup の伝わりを止めていてもボタンが出るか（chat.sakana.ai で起きた）
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    try {
+      await page.setContent(pageHtml('<textarea id="ed"></textarea>'));
+      await page.evaluate(() => {
+        for (const type of ["mouseup", "pointerup"]) {
+          document.getElementById("resp").addEventListener(type, (e) => e.stopPropagation());
+        }
+      });
+      await page.addScriptTag({ path: SCRIPT });
+      await page.evaluate(() => {
+        const p1 = document.getElementById("p1");
+        const r = document.createRange();
+        r.selectNodeContents(p1);
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+        p1.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, composed: true }));
+      });
+      await page.waitForTimeout(50);
+      await page.locator("#quote-reply-host >> button[data-act=quote]").click();
+      assert.equal(normalize(await page.locator("#ed").inputValue()), EXPECTED_FIRST);
+      console.log("ok - stopped propagation");
+    } catch (e) {
+      failed = true;
+      console.error(`not ok - stopped propagation\n${e.message.split("\n")[0]}`);
+    } finally {
+      await page.close();
+    }
+  }
+
   // Trusted Types: Gemini などは innerHTML への代入を禁止している。そういうページでも動くか。
   {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
