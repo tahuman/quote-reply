@@ -6,7 +6,7 @@
 
 AIの返答の一部を選択して、GitHub風の `>` 引用で返信できるブラウザ拡張（Chrome / Edge, Manifest V3）です。
 
-対応サイト: claude.ai / chatgpt.com / gemini.google.com
+対応サイト: claude.ai / chatgpt.com / gemini.google.com / chat.sakana.ai
 
 ## 使い方
 
@@ -60,7 +60,7 @@ Issue・プルリクエスト歓迎です。[CONTRIBUTING.md](CONTRIBUTING.md) �
 
 ## 免責
 
-本プロジェクトは個人による非公式のもので、Anthropic・OpenAI・Google とは関係ありません。製品名は対応サイトを示すためだけに使っています。
+本プロジェクトは個人による非公式のもので、Anthropic・OpenAI・Google・Sakana AI とは関係ありません。製品名は対応サイトを示すためだけに使っています。
 
 ## ライセンス
 
