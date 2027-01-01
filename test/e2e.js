@@ -1,5 +1,6 @@
 // End-to-end test: injects content.js into a mock chat page and checks
 // what ends up in the prompt box. Run with `npm test`.
+const fs = require("fs");
 const path = require("path");
 const assert = require("assert/strict");
 const { chromium } = require("playwright");
@@ -74,6 +75,32 @@ const editors = [
       await page.close();
     }
   }
+  // Trusted Types: Gemini などは innerHTML への代入を禁止している。そういうページでも動くか。
+  {
+    const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+    try {
+      await page.route("https://trusted-types.test/", (route) =>
+        route.fulfill({
+          contentType: "text/html; charset=utf-8",
+          headers: { "Content-Security-Policy": "require-trusted-types-for 'script'" },
+          body: pageHtml('<textarea id="ed"></textarea>'),
+        })
+      );
+      await page.goto("https://trusted-types.test/");
+      // addScriptTag はスクリプト要素を作るので Trusted Types に止められる。evaluate で直接実行する。
+      await page.evaluate(fs.readFileSync(SCRIPT, "utf8"));
+      await select(page, "p1");
+      await page.locator("#quote-reply-host >> button[data-act=quote]").click();
+      assert.equal(normalize(await page.locator("#ed").inputValue()), EXPECTED_FIRST);
+      console.log("ok - trusted types");
+    } catch (e) {
+      failed = true;
+      console.error(`not ok - trusted types\n${e.message}`);
+    } finally {
+      await page.close();
+    }
+  }
+
   await browser.close();
   process.exit(failed ? 1 : 0);
 })();

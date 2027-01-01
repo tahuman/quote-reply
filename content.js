@@ -108,24 +108,28 @@
   host.id = "quote-reply-host";
   host.style.cssText = "all:initial;position:fixed;top:0;left:0;z-index:2147483647;";
   const root = host.attachShadow({ mode: "open" });
-  root.innerHTML = `
-  <style>
+  // innerHTML は使わない: Gemini などは Trusted Types で innerHTML への代入を禁止している
+  const el = (tag, props = {}, children = []) => {
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...children);
+    return e;
+  };
+  const style = el("style", {
+    textContent: `
     :host{all:initial}
     *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans",sans-serif;font-size:13px}
     .hidden{display:none!important}
     .toolbar{position:fixed;display:flex;padding:3px;border-radius:8px;background:#1f2328;box-shadow:0 4px 14px rgba(0,0,0,.25)}
     .toolbar button{all:unset;cursor:pointer;color:#fff;padding:5px 9px;border-radius:6px;white-space:nowrap}
     .toolbar button:hover{background:#3d444d}
-    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px}
-  </style>
-  <div class="toolbar hidden">
-    <button data-act="quote" title="引用して入力欄へ (Alt+Q)">❝ 引用</button>
-  </div>
-  <div class="toast hidden"></div>`;
+    .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:8px 14px;border-radius:8px}`,
+  });
+  const quoteBtn = el("button", { title: "引用して入力欄へ (Alt+Q)", textContent: "❝ 引用" });
+  quoteBtn.dataset.act = "quote";
+  const toolbar = el("div", { className: "toolbar hidden" }, [quoteBtn]);
+  const toastEl = el("div", { className: "toast hidden" });
+  root.append(style, toolbar, toastEl);
   document.documentElement.appendChild(host);
-
-  const toolbar = root.querySelector(".toolbar");
-  const toastEl = root.querySelector(".toast");
 
   let toastTimer;
   function toast(msg) {

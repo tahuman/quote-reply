@@ -58,9 +58,16 @@ README は日本語だけにしたが、`CONTRIBUTING.md` と `PRIVACY.md` は�
 
 対応: README に追記するか、旧ドメインとして manifest から外す。
 
+動作確認（2027-01-01）: chatgpt.com では動いた。chat.openai.com は今は chatgpt.com に転送されるので、manifest から外してよさそう。
+
 ## 8. CLI でも使えるようにする（新機能の案）
 
-今はブラウザ拡張なので、ブラウザのチャット画面でしか使えない。ターミナルで使う AI（Claude Code など）の返答にも `>` 引用で返信したい。
+今はブラウザ拡張なので、ブラウザのチャット画面でしか使えない。ブラウザの外の AI ツールでも、返答に `>` 引用で返信したい。
+
+使いたいツール:
+
+- **Claude Code**（ターミナル）: 下の CLI コマンドで対応できる。
+- **Kiro**（VS Code ベースの IDE）: チャットパネルは IDE の中にあり、ブラウザ拡張は届かない。CLI コマンドとクリップボードを組み合わせるか、VS Code 拡張としてコマンド（例: 「選択範囲を引用としてコピー」）を作る。VS Code 拡張なら Kiro・Cursor・VS Code 本体でも使える可能性がある。
 
 ### 案: テキストを `>` 引用に変換するコマンドを作る
 
@@ -83,3 +90,19 @@ quote-reply --clipboard
 - クリップボードの読み書きは OS ごとに違う（Linux: `wl-paste`/`wl-copy` か `xclip`、macOS: `pbpaste`/`pbcopy`、Windows: PowerShell の `Get-Clipboard`/`Set-Clipboard`）。外部依存を増やさないなら、まずは標準入力・標準出力だけに対応し、`--clipboard` は後から足す。
 - テスト: `toQuote()` の単体テストを足す（空行、3行以上の空行、NBSP、前後の空白など）。
 - README に「CLI で使う」の節を追加する。
+
+## 9. Gemini（gemini.google.com）で動かない（対応済み・実機未確認）
+
+「❝ 引用」ボタンが出なかった（2027-01-01 に確認）。Gemini のコンソールで `document.getElementById("quote-reply-host")` が `null` だったので、`content.js` がボタンの部品を付ける前に止まっていた。
+
+原因: Gemini は Trusted Types（CSP の `require-trusted-types-for 'script'`）で `innerHTML` への文字列の代入を禁止している。`root.innerHTML = ...` でエラーになり、スクリプト全体が止まっていた。同じ CSP を付けたテスト用ページで再現した（`This document requires 'TrustedHTML' assignment.`）。
+
+対応: `innerHTML` をやめて、`document.createElement` で `<style>`・ボタン・トーストを組み立てるようにした。`test/e2e.js` に Trusted Types のページでのテストを追加した（修正前のコードでは失敗し、修正後は通る）。
+
+残り: 拡張を再読み込みして、実際の Gemini で動くか確かめる。ボタンは出るのに入力欄に入らない場合は、`EDITOR_SELECTORS` の `rich-textarea .ql-editor` を直す。
+
+## 10. Sakana AI（chat.sakana.ai）に対応していない（一部対応済み）
+
+Sakana AI のチャットでは動かなかった（2027-01-01 に確認）。manifest の `matches` に入っていなかったため。
+
+対応: `https://chat.sakana.ai/*` を manifest の `matches` に足し、README の対応サイトと免責にも書いた。入力欄が見つかるかは未確認。見つからなければ、テキストはクリップボードにコピーされるので、`EDITOR_SELECTORS` にセレクタを足す。
