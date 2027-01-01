@@ -1,20 +1,18 @@
 # Quote Reply for AI Chats
 
-[日本語](README.ja.md)
+![デモ](docs/demo.gif)
 
-A browser extension (Chrome / Edge, Manifest V3) that lets you reply to AI chat answers with GitHub-style `>` quotes: select part of an answer and it goes into the prompt box as a quote, ready for your reply.
+インストールせずに試すなら `docs/demo.html` をブラウザで開いてください（`content.js` を直接読み込みます）。
 
-Works on: claude.ai, chatgpt.com, gemini.google.com
+AIの返答の一部を選択して、GitHub風の `>` 引用で返信できるブラウザ拡張（Chrome / Edge, Manifest V3）です。
 
-![Demo](docs/demo.gif)
+対応サイト: claude.ai / chatgpt.com / gemini.google.com
 
-Try it in your browser without installing: open `docs/demo.html` (it loads `content.js` directly).
+## 使い方
 
-## Usage
-
-1. Select text in an AI answer. A **❝ 引用 (Quote)** button appears.
-2. Click it, or press `Alt+Q`. The selection goes into the prompt box as a `> ...` quote, followed by a blank line.
-3. Write your reply under it. Quote more passages the same way; each is added to the end.
+1. AIの返答のテキストを選択すると、**❝ 引用** ボタンが出ます。
+2. ボタンを押すか `Alt+Q` で、選択部分が `> ...` の形で入力欄に入ります（後ろに空行が入ります）。
+3. 引用の下に返信を書きます。別の部分も同じように引用でき、入力欄の末尾に追加されます。
 
 ```markdown
 > 計算量は O(n log n) です。
@@ -26,45 +24,44 @@ Try it in your browser without installing: open `docs/demo.html` (it loads `cont
 安定ソート？
 ```
 
-## Install
+## インストール
 
-### From a release zip
-1. Download `quote-reply-<version>.zip` and unzip it.
-2. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the unzipped folder.
+1. `quote-reply-<version>.zip` をダウンロードして展開する（ソースから使う場合はこのリポジトリのフォルダ）
+2. `chrome://extensions`（Edge は `edge://extensions`）を開き、右上の「デベロッパーモード」をオンにする
+3. 「パッケージ化されていない拡張機能を読み込む」で展開したフォルダを選ぶ
 
-### From source
-Clone this repository and load the repository folder the same way.
-
-## Development
+## 開発
 
 ```sh
 npm install
 npx playwright install chromium
-npm test          # end-to-end test on a mock chat page
-npm run build     # dist/quote-reply-<version>.zip
+npm test          # 模擬チャット画面での E2E テスト
+npm run build     # dist/quote-reply-<version>.zip を作成
 ```
 
-### Adding a site
-- Add its URL to `content_scripts.matches` in `manifest.json`.
-- If the prompt box is not found, add a CSS selector to `EDITOR_SELECTORS` in `content.js`. (When no prompt box is found, the text is copied to the clipboard instead.)
+## 他のサイトに対応させるには
 
-### How it works
-- The UI lives in a Shadow DOM, so it does not clash with the site's CSS.
-- Insertion: `textarea` gets its value through the native setter so React notices. For contenteditable editors (ProseMirror, Quill) a synthetic `paste` event is sent, falling back to `execCommand`.
+- `manifest.json` の `content_scripts.matches` にURLを追加
+- 入力欄が見つからない場合は、`content.js` の `EDITOR_SELECTORS` にセレクタを追加
+  （見つからないときは、内容をクリップボードにコピーします）
 
-## Privacy
+## 仕組み
 
-The extension collects nothing, sends nothing over the network and stores nothing. See [PRIVACY.md](PRIVACY.md).
+- UIは Shadow DOM の中にあるので、サイトのCSSと干渉しません
+- 挿入: `textarea` には React 対応の value setter を使います。contenteditable（ProseMirror など）には疑似 paste イベントを送り、効かないときは `execCommand` で挿入します
 
-## Contributing
+## プライバシー
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+データの収集・送信・保存は一切しません。詳しくは [PRIVACY.md](PRIVACY.md)。
 
-## Disclaimer
+## コントリビュート
 
-This is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI or Google. Product names are used only to describe compatibility.
+Issue・プルリクエスト歓迎です。[CONTRIBUTING.md](CONTRIBUTING.md) を見てください。
 
-## License
+## 免責
+
+本プロジェクトは個人による非公式のもので、Anthropic・OpenAI・Google とは関係ありません。製品名は対応サイトを示すためだけに使っています。
+
+## ライセンス
 
 [MIT](LICENSE)
