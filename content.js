@@ -134,6 +134,7 @@
   let toastTimer;
   function toast(msg) {
     toastEl.textContent = msg;
+    ensureHost();
     toastEl.classList.remove("hidden");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2200);
