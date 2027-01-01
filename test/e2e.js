@@ -47,6 +47,15 @@ const editors = [
 (async () => {
   const browser = await chromium.launch();
   let failed = false;
+  // ページ内のエラー（content.js の例外）もテストの失敗にする。
+  // イベントの処理中に起きた例外はクリックやキー操作を失敗させないので、見ていないと気づけない。
+  const pageErrors = [];
+  const origNewPage = browser.newPage.bind(browser);
+  browser.newPage = async (...args) => {
+    const page = await origNewPage(...args);
+    page.on("pageerror", (e) => pageErrors.push(e.message));
+    return page;
+  };
   for (const [name, editor, read] of editors) {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
     try {
@@ -130,6 +139,13 @@ const editors = [
     } finally {
       await page.close();
     }
+  }
+
+  if (pageErrors.length) {
+    failed = true;
+    console.error(`not ok - page errors\n${[...new Set(pageErrors)].join("\n")}`);
+  } else {
+    console.log("ok - no page errors");
   }
 
   await browser.close();
